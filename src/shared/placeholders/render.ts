@@ -172,6 +172,15 @@ export function keepBlankRows(html: string): string {
   return html.replace(/<(p|h[1-6])( [^>]*)?><\/\1>/g, "<$1$2><br></$1>");
 }
 
+/**
+ * Email HTML (D42): mail clients give `<p>` a top and bottom margin, Gmail compose writes each line as a `<div>`,
+ * which has none. Every paragraph becomes a `<div>` with the same attributes; a blank row stays `<div><br></div>`.
+ * Canonical HTML only: tag names are lower case and attribute values never hold a raw `<` or `>`.
+ */
+export function gmailRows(html: string): string {
+  return keepBlankRows(html).replace(/<(\/?)p( [^>]*)?>/g, "<$1div$2>");
+}
+
 export function renderBody(html: string, input: RenderInput): Rendered {
   const out = mapTextRuns(html, (text) =>
     closeGaps(runParts(text, input, HTML_FORMAT)),
