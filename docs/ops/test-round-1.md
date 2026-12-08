@@ -355,3 +355,19 @@ Web app and Gmail web, owner, a person (not the browser agent), about 15 minutes
 | 3    | list shown (y/n) or text box; "Choose..." shown first (y/n)    |        |
 | 4    | chosen word in the draft (y/n)                                 |        |
 | 6    | list in the side panel (y/n); text and subject as chosen (y/n) |        |
+
+## Part P: Gmail line spacing (D42)
+
+Web app on dev and Gmail web, owner, a person (not the browser agent), about 10 minutes. Discard every draft when its step ends.
+
+1. Library, "Smoke 6a", "New template", title `T11 rows`. Type `Driver: A`, Enter, `Current Truck: 1`, Enter, `New Truck: 2`, Enter twice, `Pickup: today`, Enter, `Thanks`. Save. Expect: no gap between rows in the editor; one empty line above "Pickup: today"; "Preview as me" looks the same as the editor.
+2. New draft, open the add-on from the draft's toolbar, row Insert of "T11 rows". Expect: the 5 rows sit tight as text typed in Gmail; one empty line above "Pickup: today".
+3. Inbox, no message open, open the add-on in the side panel, "New email" on "T11 rows". Expect: the new draft looks the same as in step 2.
+4. Insert an older template that has no blank rows (one saved before this build). Expect: its rows sit tight with no gaps.
+
+| Step | Record                                          | Result |
+| ---- | ----------------------------------------------- | ------ |
+| 1    | editor and "Preview as me" look the same (y/n)  |        |
+| 2    | popup: rows tight (y/n); one empty line (y/n)   |        |
+| 3    | side panel: same as step 2 (y/n)                |        |
+| 4    | older template tight (y/n); what you see if not |        |

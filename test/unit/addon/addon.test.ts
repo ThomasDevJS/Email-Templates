@@ -297,7 +297,7 @@ describe("add-on entry points", () => {
     });
     addon.onInsert({ commonEventObject: { parameters: { id: "T1" } } });
     expect(calls.find((c) => c.method === "addUpdateContent")?.args).toEqual([
-      "<p>Hi there</p>",
+      "<div>Hi there</div>",
       "MUTABLE_HTML",
     ]);
     expect(argsOf("setUpdateType")).toEqual(["IN_PLACE_INSERT"]);
@@ -361,7 +361,7 @@ describe("add-on entry points", () => {
       formInput: { "p-1": "filled" },
     });
     expect(calls.find((c) => c.method === "addUpdateContent")?.args[0]).toBe(
-      "<p>filled</p>",
+      "<div>filled</div>",
     );
     expect(ops).toEqual(["template.apply"]);
   });
@@ -437,7 +437,7 @@ describe("side-panel actions (slice 18 AC 3, 12)", () => {
       { method: "setCurrentMessageAccessToken", args: ["tok"] },
       {
         method: "createDraft",
-        args: ["", "Hello", "", { htmlBody: "<p>Hi</p>" }],
+        args: ["", "Hello", "", { htmlBody: "<div>Hi</div>" }],
       },
     ]);
     expect(argsOf("setGmailDraft")).toEqual([{ draft: "createDraft" }]);

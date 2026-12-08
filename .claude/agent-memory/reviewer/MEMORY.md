@@ -2,7 +2,7 @@
 
 ## Project facts
 - Owner email is in docs/BRIEF.md and ADR-0002/0003/0005 only. Do not copy it into reviews.
-- Spec section 9: 10 default scopes (script.projects.readonly after spike S2 (a); drive.metadata.readonly not in list), conditional list, `https://mail.google.com/` forbidden. Mirror in scripts/approved-scopes.json.
+- Spec section 9: 11 default scopes (gmail.settings.basic added 1e8b2ea 2026-11-17; script.projects.readonly after spike S2 (a); drive.metadata.readonly not in list), conditional list, `https://mail.google.com/` forbidden. Mirror in scripts/approved-scopes.json.
 - urlFetchWhitelist (slice 2): script.google.com/macros/s/, script.googleusercontent.com/, googleapis.com/drive/v3/, googleapis.com/upload/drive/v3/.
 - One Apps Script project per env; webapp USER_DEPLOYING + DOMAIN; add-on calls own /exec via UrlFetch.
 - Build: esbuild IIFE `App` + top-level stubs per export of src/entry.ts. Every export is callable via google.script.run. Allowlist src/shared/entryPoints.ts (11 exports, surfaces webapp_rpc, doPost, trigger, addon).
@@ -31,8 +31,7 @@
 - Slice 9 task 1, spike S6 harness (2026-11-10): PASS (ba36778). 54 files, 1263 tests, lines 96.7 (addon 99.57, entry.ts:138), Code.js 324.9 KB, 10 scopes.
 - Slice 8a UI (2026-11-10): FAIL (23bf981), retry 1 PASS (5b0aa2c, 1265 tests, index.html 340.6 KB). Retry: panel modal (main inert + aria-hidden, trapTab exported, matchMedia close), focus selector a[href] (SVG use href was counted), --star #a87400, --star-off #78838b, --field-line #7f8b93/#7c8a94 for field and button borders, contrast.test.ts token pairs (does not check CSS usage).
   First review 52 files, 1256 tests, lines 96.4, Code.js 318.9 KB, index.html 340.0 KB, 10 scopes, Lighthouse 100x11 (incl. library dark). No server/shared change.
-- Slice 10 S7 harness (2026-11-10): PASS (f7f05a7). 58 files, 1332 tests, lines 96.48, Code.js 335.7 KB, 10 scopes, manifest adds contextualTriggers unconditional onMessageOpen.
-  - `entryOf` (event.ts): draftMetadata -> compose, else gmail.messageId or messageMetadata.messageId -> message, else inbox. Compose clicks carry top-level draftMetadata (runbook.md:125 fields).
+- Slice 10 S7 harness (2026-11-10): PASS (f7f05a7). 58 files, 1332 tests, lines 96.48, Code.js 335.7 KB, 10 scopes, manifest adds contextualTriggers unconditional onMessageOpen. `entryOf` (event.ts): draftMetadata -> compose, else gmail.messageId or messageMetadata.messageId -> message, else inbox. Compose clicks carry top-level draftMetadata (runbook.md:125 fields).
 - Slice 8c UI admin (2026-11-10): PASS (75ebb53). 56 files, 1295 tests, lines 96.45, index.html 352.9 KB (+12.3, css +7.2), Lighthouse 100x12 (incl. admin audit dark), 10 scopes. No server/shared/addon/editor change.
   - New: src/web/admin/actions.ts (actionWords Map, resultTag, purgeText), views/adminTable.ts (data-label stacking <860 px, Chromium keeps table roles), tint tokens --ok-bg/--warn-bg/--red-bg.
   - Minors: trash.ts:140 purgeText infers templates from the list (wrong when reload fails); server has goneItems, ask for it. Audit actor short name only (title). Export sentence omits private folders. Config widths uneven.
@@ -99,6 +98,7 @@
 - Slice 25 date field D38 (2026-11-12): PASS (a4dc24f). 73 files, 2055 tests (1 flaky admin.test:384 under load), Code.js 377.2 KB, index.html 384.9 KB, Lighthouse 100x16. shared/placeholders/date.ts dateText (round to UTC day) + typedDateMs; addon dateValue/badDates; base vs head fuzz 3,102 bodies 0 diffs.
 - Slice 26 choice field + brace rule D39/D40 (2026-11-12): PASS (f4e0697). 76 files, 2118 tests, Code.js 385.6 KB, index.html 390.3 KB (+5.35 KB: picker, validate, choice). choice.ts chosenOption (positions 1-20 only), typedPosition (p-<n>-text box), skeleton.ts joinedBraces. Flake adminReports.test:434 1/9. Minors: U+E000 literal, cross-paragraph brace refusal.
 - Slice 27 six minors (2026-11-12): PASS (449ad4b). 2119 tests, Code.js 385.8 KB, index.html 390.3 KB. render.ts withIcon try/catch; MARKER "\uE000"; typedPosition uses collapse(). Web `until` waits for [data-blocked] to clear. Minor: until doc comment stacked above NOW in 3 web tests.
+- Slice 32 D42 Gmail line spacing (2026-12-08): PASS (c2be6f8). 2147 tests, Code.js 388.0, index.html 393.3 KB, 11 scopes, LH 100x16. gmailRows relies on canonical HTML; readableBody re-sanitizes every read. parse5 tree-compare probe in scratchpad/probe.test.ts; puppeteer browser.mjs/hist.mjs there.
 ## Check next
 - Admin can duplicate others' private templates (D11, open since 4b). UNKNOWN_OP reply quotes the op back. Spec 11 lacks calls/timing fields.
 

@@ -46,6 +46,9 @@ The editor has three parts.
 - The email on a white sheet: the "Subject" line on top, the body under it. Fields show as blanks: a value such as "Sender name" on a light amber background with a dotted line; a field the sender fills in ("Ask the sender") in a dashed box; a value with default text as "Recipient first name or there".
 - The panel on the right: "Details", "The sender fills in", and the tabs "Preview as me" and "Problems".
 
+Rows sit tight, as text typed in Gmail does: the email has no gap between two rows.
+For a blank row, press Enter twice; it shows as one empty line in the editor, the preview and the email.
+
 | Details field | Rules |
 |---|---|
 | "Title" | Required, 1 to 120 characters. Shown in the panel and the library |

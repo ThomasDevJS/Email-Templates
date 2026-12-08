@@ -226,7 +226,7 @@ describe("row Insert with recipients (spec 7.4 Flow A)", () => {
     const item = create("<p>Hi {{ask:Driver}}</p>", "Leaving");
     expect(insertFlow(ports(), newDraft, rowParams(item))).toEqual({
       kind: "insert",
-      html: "<p>Hi</p>",
+      html: "<div>Hi</div>",
       subject: "Leaving",
       recipients: { to: [TO], cc: [CC], bcc: [BCC] },
     });
@@ -352,7 +352,7 @@ describe("details card with recipients (spec 7.4 Flows B and C)", () => {
     const { params } = opened(item);
     expect(promptInsertFlow(ports(), form({}), params)).toEqual({
       kind: "insert",
-      html: "<p>Hi</p>",
+      html: "<div>Hi</div>",
       subject: null,
       recipients: {},
     });

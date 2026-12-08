@@ -1212,8 +1212,9 @@ table {
   overflow-wrap: anywhere;
 }
 
+/* Rows sit tight as in Gmail compose (D42); a gap is a blank row the author typed. */
 .preview-body p {
-  margin: 0 0 14px;
+  margin: 0;
 }
 
 .preview-body table,
@@ -1538,7 +1539,7 @@ table {
 }
 
 .editor p {
-  margin: 0 0 14px;
+  margin: 0;
 }
 
 .editor table {
