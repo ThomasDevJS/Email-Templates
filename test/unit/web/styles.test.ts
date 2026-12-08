@@ -112,3 +112,10 @@ describe("styles (slice 8b editor)", () => {
     );
   });
 });
+
+describe("template rows (D42)", () => {
+  it("the editor and the previews give a paragraph no margin, as Gmail gives its lines", () => {
+    expect(rule(".editor p")).toContain("margin: 0;");
+    expect(rule(".preview-body p")).toContain("margin: 0;");
+  });
+});

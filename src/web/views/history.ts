@@ -10,6 +10,7 @@ import { formatTime, h, replace } from "../ui/dom";
 import { shortName } from "../ui/person";
 import { skeletonRows, toRpcError } from "../ui/status";
 import type { AppContext, View } from "./context";
+import { keepBlankRows } from "../../shared/placeholders/render";
 import { withChips } from "./preview";
 import { recipientBlock } from "./recipients";
 
@@ -149,7 +150,7 @@ export function historyView(
         body.subject === ""
           ? ""
           : `<span class="subject-label">Subject:</span> ${withChips(escapeText(body.subject))}`;
-      preview.innerHTML = withChips(body.html);
+      preview.innerHTML = withChips(keepBlankRows(body.html));
     } catch (error: unknown) {
       app.fail(error, () => void showVersion());
     } finally {

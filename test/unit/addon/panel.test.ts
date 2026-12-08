@@ -180,7 +180,7 @@ describe("New email from a row (AC 3)", () => {
           `${TO},${BOB}`,
           "Hello Ana Lima",
           "",
-          { htmlBody: "<p>Hi</p>", cc: CC },
+          { htmlBody: "<div>Hi</div>", cc: CC },
         ],
       },
     ]);
@@ -196,7 +196,12 @@ describe("New email from a row (AC 3)", () => {
   it("a template without recipients or subject gives an empty To, subject and no cc or bcc key", () => {
     const item = create({ html: "<p>x</p>" });
     composeFlow(ports(), inbox, { id: item.id, as: "new" });
-    expect(draftCall()?.args).toEqual(["", "", "", { htmlBody: "<p>x</p>" }]);
+    expect(draftCall()?.args).toEqual([
+      "",
+      "",
+      "",
+      { htmlBody: "<div>x</div>" },
+    ]);
   });
 });
 
@@ -227,7 +232,7 @@ describe("Reply from a row (AC 4)", () => {
     expect(gmailCalls[1]?.args).toEqual(["m1"]);
     expect(draftCall()?.args).toEqual([
       "",
-      { htmlBody: "<p>Hi Bob</p>", cc: CC, bcc: BCC },
+      { htmlBody: "<div>Hi Bob</div>", cc: CC, bcc: BCC },
     ]);
     expect(JSON.stringify(gmailCalls)).not.toContain(TO);
     expect(sent[0]?.args).toEqual({
@@ -252,7 +257,7 @@ describe("Reply from a row (AC 4)", () => {
     );
     expect(draftCall()?.args).toEqual([
       "",
-      { htmlBody: "<p>Hi Bob</p>", cc: CC },
+      { htmlBody: "<div>Hi Bob</div>", cc: CC },
     ]);
     expect(sent[0]?.args).toMatchObject({ recipientEmailIfInternal: BOB });
   });
@@ -263,13 +268,16 @@ describe("Reply from a row (AC 4)", () => {
       id: item.id,
       as: "reply",
     });
-    expect(draftCall()?.args).toEqual(["", { htmlBody: "<p>Hi there</p>" }]);
+    expect(draftCall()?.args).toEqual([
+      "",
+      { htmlBody: "<div>Hi there</div>" },
+    ]);
     expect(JSON.stringify(sent)).not.toContain("outside.example");
     composeFlow(ports("message", { from: `Bob <${BOB}>` }), opened, {
       id: item.id,
       as: "reply",
     });
-    expect(draftCall()?.args).toEqual(["", { htmlBody: "<p>Hi Bob</p>" }]);
+    expect(draftCall()?.args).toEqual(["", { htmlBody: "<div>Hi Bob</div>" }]);
   });
 });
 
@@ -295,7 +303,7 @@ describe("Reply all from the details card (AC 5)", () => {
       method: "createDraftReplyAll",
       args: [
         "",
-        { htmlBody: "<p>Hi all</p>", cc: "new@example.com", bcc: BCC },
+        { htmlBody: "<div>Hi all</div>", cc: "new@example.com", bcc: BCC },
       ],
     });
     expect(sent.at(-1)?.args).toEqual({
@@ -321,7 +329,7 @@ describe("Reply all from a row (D33)", () => {
     expect(reply.kind).toBe("compose");
     expect(draftCall()).toEqual({
       method: "createDraftReplyAll",
-      args: ["", { htmlBody: "<p>Hi all</p>", cc: CC }],
+      args: ["", { htmlBody: "<div>Hi all</div>", cc: CC }],
     });
     expect(sent).toEqual([
       {
@@ -344,7 +352,7 @@ describe("rendering (AC 6): the compose pipeline", () => {
     composeFlow(ports(), inbox, { id: item.id, as: "new" });
     expect(draftCall()?.args.slice(1, 2)).toEqual(["Load"]);
     expect(draftCall()?.args[3]).toEqual({
-      htmlBody: "<p>Hi, load is ready.</p>",
+      htmlBody: "<div>Hi, load is ready.</div>",
     });
   });
 
@@ -390,7 +398,7 @@ describe("rendering (AC 6): the compose pipeline", () => {
       "",
       "",
       "",
-      { htmlBody: "<p>x</p>", cc: CC },
+      { htmlBody: "<div>x</div>", cc: CC },
     ]);
     expect(JSON.stringify(gmailCalls)).not.toContain("outside.example");
   });
@@ -436,7 +444,7 @@ describe("details card press (AC 8, 9)", () => {
       TO,
       "Load 77",
       "",
-      { htmlBody: "<p>Hi Ann, Ana Lima</p>", cc: CC },
+      { htmlBody: "<div>Hi Ann, Ana Lima</div>", cc: CC },
     ]);
     expect(applies()).toHaveLength(1);
   });
@@ -448,7 +456,7 @@ describe("details card press (AC 8, 9)", () => {
       "",
       "Load 77",
       "",
-      { htmlBody: "<p>Hi, Ana Lima</p>" },
+      { htmlBody: "<div>Hi, Ana Lima</div>" },
     ]);
   });
 
@@ -826,7 +834,7 @@ describe("date fields in the side panel (spec 5.9)", () => {
       "",
       "Load ready 01/05/2027",
       "",
-      { htmlBody: "<p>Pickup on 01/05/2027.</p>" },
+      { htmlBody: "<div>Pickup on 01/05/2027.</div>" },
     ]);
     gmailCalls.length = 0;
     promptComposeFlow(ports(), picked(undefined), params);
@@ -834,7 +842,7 @@ describe("date fields in the side panel (spec 5.9)", () => {
       "",
       "Load ready",
       "",
-      { htmlBody: "<p>Pickup on.</p>" },
+      { htmlBody: "<div>Pickup on.</div>" },
     ]);
   });
 
@@ -874,7 +882,7 @@ describe("choice fields in the side panel (spec 5.10)", () => {
       "",
       "Load late",
       "",
-      { htmlBody: "<p>Load is late today.</p>" },
+      { htmlBody: "<div>Load is late today.</div>" },
     ]);
     gmailCalls.length = 0;
     promptComposeFlow(ports(), chosen(["0"]), params);
@@ -882,7 +890,7 @@ describe("choice fields in the side panel (spec 5.10)", () => {
       "",
       "Load",
       "",
-      { htmlBody: "<p>Load is today.</p>" },
+      { htmlBody: "<div>Load is today.</div>" },
     ]);
   });
 
@@ -935,18 +943,30 @@ describe("default Gmail signature (owner, 2026-11-17)", () => {
         "",
         "",
         "",
-        { htmlBody: `<p>Hi</p>${SIGN}` },
+        { htmlBody: `<div>Hi</div>${SIGN}` },
       ]);
       const params = detailsParams(item, "inbox", "new");
       promptComposeFlow(ports(), inbox, params);
-      expect(draftCall()?.args[3]).toEqual({ htmlBody: `<p>Hi</p>${SIGN}` });
+      expect(draftCall()?.args[3]).toEqual({
+        htmlBody: `<div>Hi</div>${SIGN}`,
+      });
       composeFlow(ports("message", { from: `Bob <${BOB}>` }), opened, {
         id: item.id,
         as: "reply",
       });
-      expect(draftCall()?.args).toEqual(["", { htmlBody: "<p>Hi</p>" }]);
+      expect(draftCall()?.args).toEqual(["", { htmlBody: "<div>Hi</div>" }]);
     } finally {
       signature = "";
     }
+  });
+});
+
+describe("Gmail line spacing (D42)", () => {
+  it("New email writes each row as a div and a blank row as <div><br></div>", () => {
+    const item = create({ html: "<p>a</p><p>b</p><p></p><p>c</p>" });
+    composeFlow(ports(), inbox, { id: item.id, as: "new" });
+    expect(draftCall()?.args[3]).toEqual({
+      htmlBody: "<div>a</div><div>b</div><div><br></div><div>c</div>",
+    });
   });
 });

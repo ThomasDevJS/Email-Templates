@@ -276,7 +276,7 @@ describe("row Insert (spec 7.4 Flow A)", () => {
       "<p>Hi {{recipient.first_name|there}}, <b>{{sender.name}}</b> &amp; team</p>",
     );
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      "<p>Hi there, <b>Ana &lt;Lima&gt; &amp; Co</b> &amp; team</p>",
+      "<div>Hi there, <b>Ana &lt;Lima&gt; &amp; Co</b> &amp; team</div>",
     );
     expect(readBuffer(world.cache).events).toMatchObject([
       { kind: "apply", itemId: item.id, actor: ANA },
@@ -287,7 +287,7 @@ describe("row Insert (spec 7.4 Flow A)", () => {
     const item = create("Welcome", "<p>Hi</p>");
     insertFlow(ports(), undefined, { id: item.id });
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      "<p>Hi</p>",
+      "<div>Hi</div>",
     );
     expect(sent.map((s) => s.args)).toEqual([
       { id: item.id, knownVersion: 0, recipientEmailIfInternal: "" },
@@ -298,13 +298,13 @@ describe("row Insert (spec 7.4 Flow A)", () => {
   it("uses the internal recipient's first name and never sends an external address", () => {
     const item = create("Welcome", "<p>Hi {{recipient.first_name|there}}</p>");
     expect(htmlOf(insertFlow(ports(), toBob, { id: item.id }))).toBe(
-      "<p>Hi Bob</p>",
+      "<div>Hi Bob</div>",
     );
     const external: AddonEvent = {
       draftMetadata: { toRecipients: ["max@outside.example"] },
     };
     expect(htmlOf(insertFlow(ports(), external, { id: item.id }))).toBe(
-      "<p>Hi there</p>",
+      "<div>Hi there</div>",
     );
     expect(JSON.stringify(sent)).not.toContain("outside.example");
   });
@@ -319,7 +319,7 @@ describe("row Insert (spec 7.4 Flow A)", () => {
     const done = insertFlow(ports(), undefined, { id: item.id });
     expect(done).toEqual({
       kind: "insert",
-      html: "<p>Hi, load is ready.</p>",
+      html: "<div>Hi, load is ready.</div>",
       subject: "Load",
       recipients: {},
     });
@@ -331,7 +331,7 @@ describe("row Insert (spec 7.4 Flow A)", () => {
     const asks = Array.from({ length: 20 }, (_, n) => `{{ask:Q${String(n)}}}`);
     const item = create("Big", `<p>${asks.join(" ")} {{sender.title}} x</p>`);
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      "<p>x</p>",
+      "<div>x</div>",
     );
   });
 
@@ -415,7 +415,7 @@ describe("subject (spec 5.6, wireframe 02)", () => {
     const item = withSubject("From {{sender.name}}", "<p>Hi</p>");
     expect(insertOf(insertFlow(ports(), undefined, { id: item.id }))).toEqual({
       kind: "insert",
-      html: "<p>Hi</p>",
+      html: "<div>Hi</div>",
       subject: "From Ana <Lima> & Co",
       recipients: {},
     });
@@ -436,7 +436,7 @@ describe("subject (spec 5.6, wireframe 02)", () => {
     const item = withSubject("{{ask:Topic}}", "<p>Hi  team {{ask:Name}}</p>");
     expect(insertOf(insertFlow(ports(), undefined, { id: item.id }))).toEqual({
       kind: "insert",
-      html: "<p>Hi  team</p>",
+      html: "<div>Hi  team</div>",
       subject: null,
       recipients: {},
     });
@@ -466,13 +466,13 @@ describe("subject (spec 5.6, wireframe 02)", () => {
       insertOf(promptInsertFlow(ports(), formEvent(form), params));
     expect(submit({ "p-1": "Pen\nred", "p-2": "Mon", subj: "on" })).toEqual({
       kind: "insert",
-      html: "<p>Pen<br>red Mon</p>",
+      html: "<div>Pen<br>red Mon</div>",
       subject: "Quote for Pen red",
       recipients: {},
     });
     expect(submit({ "p-1": "Pen", "p-2": "Mon" }).subject).toBeNull();
     expect(submit({ subj: "on" })).toMatchObject({
-      html: "<p></p>",
+      html: "<div></div>",
       subject: "Quote for",
     });
   });
@@ -556,7 +556,7 @@ describe("draft subject rule (D24)", () => {
     const item = withSubject("Quote 7", "<p>Hi</p>");
     expect(insertFlow(ports(), reply, { id: item.id })).toEqual({
       kind: "insert",
-      html: "<p>Hi</p>",
+      html: "<div>Hi</div>",
       subject: null,
       recipients: {},
     });
@@ -646,7 +646,7 @@ describe("details Insert (spec 7.4 Flow C)", () => {
     expect(
       htmlOf(submit({ "p-1": 'Q3 <plan> & "x"', "p-2": "one\ntwo" })),
     ).toBe(
-      "<p>Ana Lima: Q3 &lt;plan&gt; &amp; &quot;x&quot; / one<br>two / Q3 &lt;plan&gt; &amp; &quot;x&quot;</p>",
+      "<div>Ana Lima: Q3 &lt;plan&gt; &amp; &quot;x&quot; / one<br>two / Q3 &lt;plan&gt; &amp; &quot;x&quot;</div>",
     );
     expect(sent).toEqual([
       {
@@ -663,7 +663,7 @@ describe("details Insert (spec 7.4 Flow C)", () => {
     expect(params["counted"]).toBe("1");
     expect(
       htmlOf(promptInsertFlow(ports(), formEvent({ "p-1": "a" }), params)),
-    ).toBe("<p>Ana Lima: a / / a</p>");
+    ).toBe("<div>Ana Lima: a / / a</div>");
     expect(sent.map((s) => s.args)).toEqual([
       { id: item.id, knownVersion: 1, recipientEmailIfInternal: "" },
       { id: item.id, knownVersion: 1, followUp: true },
@@ -685,9 +685,9 @@ describe("details Insert (spec 7.4 Flow C)", () => {
 
   it("a blank field is removed with the gap rules; a typed value wins", () => {
     expect(htmlOf(submit({ "p-1": "Pricing", "p-2": "  " }))).toBe(
-      "<p>Ana Lima: Pricing / / Pricing</p>",
+      "<div>Ana Lima: Pricing / / Pricing</div>",
     );
-    expect(htmlOf(submit({}))).toBe("<p>Ana Lima: / /</p>");
+    expect(htmlOf(submit({}))).toBe("<div>Ana Lima: / /</div>");
   });
 
   it("blocks values over 500 characters: shorten line first, those fields first, counted=1", () => {
@@ -725,7 +725,7 @@ describe("details Insert (spec 7.4 Flow C)", () => {
       formEvent({ "p-1": "N", "p-2": "a", "p-3": "b" }),
       { id: item.id, version: "1", values: "{broken", rh: EMPTY_RH },
     );
-    expect(htmlOf(reply)).toBe("<p>N: a / b / a</p>");
+    expect(htmlOf(reply)).toBe("<div>N: a / b / a</div>");
     expect(sent).toMatchObject([
       {
         op: "template.apply",
@@ -744,8 +744,8 @@ describe("details Insert (spec 7.4 Flow C)", () => {
       htmlOf(
         promptInsertFlow(ports(), { ...formEvent(form), ...toBob }, params),
       );
-    expect(at({})).toBe("<p>Hi Bob</p>");
-    expect(at({ "p-1": "Robert" })).toBe("<p>Hi Robert</p>");
+    expect(at({})).toBe("<div>Hi Bob</div>");
+    expect(at({ "p-1": "Robert" })).toBe("<div>Hi Robert</div>");
   });
 
   it("reports a removed template when the server omits a body the cache lost", () => {
@@ -810,7 +810,7 @@ describe("one result on every insert path (review follow-up 1)", () => {
     );
     const expected = {
       kind: "insert",
-      html: "<p>Hi Bob, 7 Ana Lima</p>",
+      html: "<div>Hi Bob, 7 Ana Lima</div>",
       subject: "Load for Bob",
       recipients: {},
     };
@@ -876,17 +876,21 @@ describe("date fields (spec 5.9)", () => {
     ]);
     expect(
       htmlOf(promptInsertFlow(ports(), picked({ "p-2": NOV_12 }), params)),
-    ).toBe("<p>pickup on 11/12/2026.</p>");
+    ).toBe("<div>pickup on 11/12/2026.</div>");
   });
 
   it.each([
-    ["a number", NOV_12, "<p>Pickup on 11/12/2026.</p>"],
-    ["a numeric string", String(NOV_12), "<p>Pickup on 11/12/2026.</p>"],
-    ["an array of a number", [NOV_12], "<p>Pickup on 11/12/2026.</p>"],
-    ["an array of a string", [String(NOV_12)], "<p>Pickup on 11/12/2026.</p>"],
-    ["absent", undefined, "<p>Pickup on.</p>"],
-    ["not a number", "soon", "<p>Pickup on.</p>"],
-    ["an empty array", [], "<p>Pickup on.</p>"],
+    ["a number", NOV_12, "<div>Pickup on 11/12/2026.</div>"],
+    ["a numeric string", String(NOV_12), "<div>Pickup on 11/12/2026.</div>"],
+    ["an array of a number", [NOV_12], "<div>Pickup on 11/12/2026.</div>"],
+    [
+      "an array of a string",
+      [String(NOV_12)],
+      "<div>Pickup on 11/12/2026.</div>",
+    ],
+    ["absent", undefined, "<div>Pickup on.</div>"],
+    ["not a number", "soon", "<div>Pickup on.</div>"],
+    ["an empty array", [], "<div>Pickup on.</div>"],
   ])("reads msSinceEpoch as %s", (_, ms, html) => {
     const { params } = open(
       create("P", "<p>Pickup on {{date:Pickup date}}.</p>"),
@@ -901,7 +905,7 @@ describe("date fields (spec 5.9)", () => {
       create("P", "<p>Pickup on {{date:Pickup date}}.</p>"),
     );
     expect(htmlOf(promptInsertFlow(ports(), formEvent({}), params))).toBe(
-      "<p>Pickup on.</p>",
+      "<div>Pickup on.</div>",
     );
   });
 
@@ -909,7 +913,7 @@ describe("date fields (spec 5.9)", () => {
     const item = create("P", "<p>Pickup on {{date:Pickup date}}.</p>");
     create("Q", "<p>{{ask:Driver}} {{date:Pickup}}</p>");
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      "<p>Pickup on.</p>",
+      "<div>Pickup on.</div>",
     );
     const folder = JSON.stringify(
       cardOf(folderFlow(ports(), { folderId: sales.id, page: "1" })),
@@ -950,7 +954,7 @@ describe("date fields (spec 5.9)", () => {
     expect(dates(card)).toHaveLength(1);
     const march9 = picked({ "p-1": Date.UTC(2027, 2, 9) });
     expect(htmlOf(promptInsertFlow(ports(), march9, params))).toBe(
-      "<p>03/09/2027 and 03/09/2027</p>",
+      "<div>03/09/2027 and 03/09/2027</div>",
     );
   });
 
@@ -958,7 +962,7 @@ describe("date fields (spec 5.9)", () => {
     const item = create("P", "<p>\\{{date:Pickup}}</p>");
     expect(dates(open(item).card)).toEqual([]);
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      "<p>{{date:Pickup}}</p>",
+      "<div>{{date:Pickup}}</div>",
     );
   });
 
@@ -985,7 +989,7 @@ describe("date fields (spec 5.9)", () => {
     const { params } = open(create("P", "<p>On {{date:Pickup date}}</p>"));
     const typed = (text: string) =>
       promptInsertFlow(ports(), formEvent({ "p-1": text }), params);
-    expect(htmlOf(typed("2/29/2028"))).toBe("<p>On 02/29/2028</p>");
+    expect(htmlOf(typed("2/29/2028"))).toBe("<div>On 02/29/2028</div>");
     const card = cardOf(typed("02/30/2028"));
     expect(texts(card)[0]).toBe("Enter a date as MM/DD/YYYY: Pickup date");
     expect(dates(card)).toEqual([
@@ -1044,11 +1048,11 @@ describe("choice fields (spec 5.10)", () => {
   });
 
   it.each([
-    ["a string in an array", ["2"], "<p>Status: Rejected</p>"],
-    ["a bare string", "2", "<p>Status: Rejected</p>"],
-    ["a number", 2, "<p>Status: Rejected</p>"],
-    ["absent", undefined, "<p>Status:</p>"],
-    ["Choose...", ["0"], "<p>Status:</p>"],
+    ["a string in an array", ["2"], "<div>Status: Rejected</div>"],
+    ["a bare string", "2", "<div>Status: Rejected</div>"],
+    ["a number", 2, "<div>Status: Rejected</div>"],
+    ["absent", undefined, "<div>Status:</div>"],
+    ["Choose...", ["0"], "<div>Status:</div>"],
   ])("example 1: reads the value as %s", (_, value, html) => {
     const { params } = open(create("S", STATUS));
     const event =
@@ -1086,7 +1090,7 @@ describe("choice fields (spec 5.10)", () => {
     };
     expect(promptInsertFlow(ports(), event, params)).toMatchObject({
       kind: "insert",
-      html: '<p>ready &amp; go "x"</p>',
+      html: '<div>ready &amp; go "x"</div>',
       subject: "Load ready & go",
     });
   });
@@ -1097,7 +1101,7 @@ describe("choice fields (spec 5.10)", () => {
       "<p>Load is {{choice:Status|ready|late}} today.</p>",
     );
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      "<p>Load is today.</p>",
+      "<div>Load is today.</div>",
     );
     expect(
       JSON.stringify(
@@ -1125,8 +1129,8 @@ describe("choice fields (spec 5.10)", () => {
     const { params } = open(create("S", STATUS));
     const typed = (text: string) =>
       promptInsertFlow(ports(), formEvent({ "p-1-text": text }), params);
-    expect(htmlOf(typed(" On hold "))).toBe("<p>Status: On hold</p>");
-    expect(htmlOf(typed(""))).toBe("<p>Status:</p>");
+    expect(htmlOf(typed(" On hold "))).toBe("<div>Status: On hold</div>");
+    expect(htmlOf(typed(""))).toBe("<div>Status:</div>");
     expect(texts(cardOf(typed("on hold")))[0]).toBe(
       "Choose again from the list: Status.",
     );
@@ -1186,7 +1190,7 @@ describe("choice fields (spec 5.10)", () => {
     expect(widgets(card).length).toBeLessThan(100);
     expect(
       htmlOf(promptInsertFlow(ports(), chosen({ "p-1": ["1"] }), params)),
-    ).toBe("<p>a &amp; &quot;b&quot;</p>");
+    ).toBe("<div>a &amp; &quot;b&quot;</div>");
   });
 });
 
@@ -1208,7 +1212,7 @@ describe("required fields (spec 5.11): a label ending with *", () => {
     );
     expect(
       htmlOf(promptInsertFlow(ports(), formEvent({ "p-1": "L7" }), params)),
-    ).toBe("<p>L7</p>");
+    ).toBe("<div>L7</div>");
     expect(applies()).toHaveLength(1);
   });
 });
@@ -1220,7 +1224,7 @@ describe("blank rows (owner, 2026-11-18)", () => {
       '<p>Hi</p><p></p><p style="text-align: center"></p><p>{{ask:Note}}</p><p>Bye</p>',
     );
     expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
-      '<p>Hi</p><p><br></p><p style="text-align: center"><br></p><p></p><p>Bye</p>',
+      '<div>Hi</div><div><br></div><div style="text-align: center"><br></div><div></div><div>Bye</div>',
     );
   });
 });

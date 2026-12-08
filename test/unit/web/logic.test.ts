@@ -501,6 +501,12 @@ describe("previews", () => {
     phone: "+1",
   };
 
+  it("keeps a blank row of the template as one line in Preview as me (D42)", () => {
+    expect(previewAsMe("<p>a</p><p></p><p>b</p>", profile)).toBe(
+      "<p>a</p><p><br></p><p>b</p>",
+    );
+  });
+
   it("renders as me with prompts and unknown values in brackets", () => {
     expect(senderValues(null)).toEqual({});
     expect(
