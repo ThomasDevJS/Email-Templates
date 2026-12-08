@@ -11,8 +11,9 @@ import {
   type AppliedRecipients,
 } from "../shared/model/recipients";
 import { domainOf } from "../shared/permissions/principals";
-import { previewText, subjectPreview } from "../shared/placeholders/preview";
+import { subjectPreview } from "../shared/placeholders/preview";
 import {
+  keepBlankRows,
   promptsFor,
   renderBody,
   renderSubject,
@@ -65,6 +66,7 @@ import {
   displayOrder,
   enteredProblem,
   inputName,
+  missingRequired,
 } from "./prompts";
 import {
   clearView,
@@ -90,6 +92,8 @@ export interface Ports {
   readonly entry: Entry;
   /** First 16 hex characters of the SHA-256 of `text` (`rh`, spec 5.7). */
   hash(text: string): string;
+  /** HTML of the user's default Gmail signature; "" when there is none or Gmail does not give it. */
+  signature(): string;
   /** The GmailApp calls of the side-panel actions (spec 4.1a); tests pass a recording fake. Never a send method. */
   readonly gmail: GmailPort;
 }
@@ -313,7 +317,6 @@ function detailsOf(
   const fields = cardFields(body, input.values);
   const state: DetailsState = {
     template: input.template,
-    text: previewText(body.html),
     subject: subjectPreview(body.subject),
     // A side-panel press makes a new draft: list the addresses as for an empty one.
     plan: recipientPlan(
@@ -374,8 +377,8 @@ export function countsOf(lists: AppliedRecipients): string {
 /**
  * Row Insert (spec 7.4 Flow A): one `template.apply` (one apply event), then one insert reply. Fields without a
  * value are removed with the gap rules; the subject follows D24; recipients are added by spec 5.7. Other counts than
- * the row's `rc`, or a template address in a draft field the event does not give as a list, push the details card
- * and insert nothing.
+ * the row's `rc`, a required field, or a template address in a draft field the event does not give as a list, push
+ * the details card and insert nothing.
  */
 export function insertFlow(
   ports: Ports,
@@ -394,7 +397,13 @@ export function insertFlow(
   const lists = listsOf(result);
   const draft = draftRecipients(event);
   const countsDiffer = (rc ?? "0,0,0") !== countsOf(lists);
-  if (countsDiffer || recipientCount(recipientPlan(lists, draft).unknown) > 0) {
+  // A required field (spec 5.11) needs the card's boxes: a stale row can still carry the one-click button.
+  const required = missingRequired(cardFields(body, values)).length > 0;
+  if (
+    countsDiffer ||
+    required ||
+    recipientCount(recipientPlan(lists, draft).unknown) > 0
+  ) {
     const card = detailsOf(ports, event, {
       template: rowOf(ports, result, body),
       applied: applied.data,
@@ -422,7 +431,7 @@ export function rendered(
   input: RenderInput,
 ): { readonly html: string; readonly subject: string } {
   return {
-    html: renderBody(body.html, input).html,
+    html: renderBody(keepBlankRows(body.html), input).html,
     subject: renderSubject(body.subject, input).text,
   };
 }

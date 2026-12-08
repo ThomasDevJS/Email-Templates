@@ -39,6 +39,8 @@ import {
   badDateText,
   badDates,
   inputName,
+  missingRequired,
+  requiredText,
   tooLong,
 } from "./prompts";
 import { clearView } from "./view";
@@ -64,6 +66,8 @@ export const COUNTS_CHANGED =
   "The recipients of this template changed. Tap its name to see them.";
 export const DRAFT_NOT_OPENED =
   "The email is in your Drafts, but Gmail could not open it. Open Drafts to find it.";
+export const REQUIRED_ROW =
+  "This template has required fields. Tap its name to fill them in.";
 export const PANEL_NOT_FOUND =
   "This template was deleted or moved. Open the panel again to update the list.";
 export const PANEL_DENIED =
@@ -203,18 +207,28 @@ function listOptions(added: Recipients) {
   };
 }
 
+/** The signature block as Gmail writes it, so Gmail's own "Insert signature" replaces it; "" for no signature. */
+export function signatureHtml(signature: string): string {
+  return signature.trim() === ""
+    ? ""
+    : `<br><div dir="ltr" class="gmail_signature" data-smartmail="gmail_signature">${signature}</div>`;
+}
+
 /**
- * The one Gmail call (spec 4.1a step 6). Body "" because `htmlBody` replaces it. New email gets To and the subject;
- * a reply gets neither: Gmail sets To and keeps "Re:" (D24).
+ * The one Gmail draft call (spec 4.1a step 6). Body "" because `htmlBody` replaces it. New email gets To, the
+ * subject and the user's default signature under the text; a reply gets none of them: Gmail sets To, keeps "Re:"
+ * (D24) and adds the signature itself.
  */
 function draftOf(
-  gmail: GmailPort,
+  ports: Ports,
   started: Started,
   parts: { readonly html: string; readonly subject: string },
   added: Recipients,
 ): PanelReply {
-  const options = { htmlBody: parts.html, ...listOptions(added) };
+  const { gmail } = ports;
   const { message } = started;
+  const sign = message === null ? signatureHtml(ports.signature()) : "";
+  const options = { htmlBody: parts.html + sign, ...listOptions(added) };
   const draft =
     message === null
       ? gmail.createDraft(added.to.join(","), parts.subject, "", options)
@@ -241,8 +255,13 @@ export function composeFlow(
     return notify(COUNTS_CHANGED);
   }
   const values = variableValues(result.sender, result.recipientFirstName);
+  // A stale row can still carry the one-click buttons of a template that now has a required field (spec 5.11).
+  if (missingRequired(cardFields(body, values)).length > 0) {
+    clearView(ports.cache);
+    return notify(REQUIRED_ROW);
+  }
   return draftOf(
-    ports.gmail,
+    ports,
     started,
     rendered(body, { values, answers: {} }),
     recipientPlan(lists, started.draft).added,
@@ -280,13 +299,15 @@ export function promptComposeFlow(
   const entered = read.map((value) => value ?? "");
   const bad = badDates(fields, entered);
   if (bad.length > 0) return notify(badDateText(fields, bad));
+  const missing = missingRequired(fields, entered);
+  if (missing.length > 0) return notify(requiredText(fields, missing));
   const parts = rendered(body, {
     values: mergedValues(cardValues, result),
     answers: answersByKey(fields, entered),
   });
   const add = formValue(event, RECIPIENT_SWITCH) === SWITCH_ON;
   return draftOf(
-    ports.gmail,
+    ports,
     started,
     parts,
     add ? recipientPlan(lists, started.draft).added : EMPTY,

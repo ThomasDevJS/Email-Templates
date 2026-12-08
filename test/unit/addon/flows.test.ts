@@ -61,6 +61,7 @@ function ports(email = ANA, entry: Entry = "compose"): Ports {
     userEmail: email,
     execUrl: EXEC,
     entry,
+    signature: () => "",
     hash: (text) =>
       createHash("sha256").update(text).digest("hex").slice(0, 16),
     gmail: createRecordingGmail().gmail,
@@ -219,10 +220,7 @@ describe("details card flow (spec 7.4 Flow B)", () => {
     expect(inputs(card).map((i) => [i.name, i.title])).toEqual([
       ["p-1", "Meeting date"],
     ]);
-    expect(texts(card)).toEqual([
-      FIELDS_LINE,
-      "Hi [Recipient first name],\nDate: [Meeting date]",
-    ]);
+    expect(texts(card)).toEqual([FIELDS_LINE]);
     expect(sent).toEqual([
       { op: "sidebar.home", args: {} },
       {
@@ -1189,5 +1187,40 @@ describe("choice fields (spec 5.10)", () => {
     expect(
       htmlOf(promptInsertFlow(ports(), chosen({ "p-1": ["1"] }), params)),
     ).toBe("<p>a &amp; &quot;b&quot;</p>");
+  });
+});
+
+describe("required fields (spec 5.11): a label ending with *", () => {
+  it("row Insert opens the details card; a blank required box blocks the card's Insert, a filled one inserts", () => {
+    const item = create("Load", "<p>{{ask:Load*}} {{ask:Note}}</p>");
+    const opened = cardOf(insertFlow(ports(), undefined, { id: item.id }));
+    expect(texts(opened)).toContain(
+      "Fill in the fields marked *. Leave the others blank to type them in the draft.",
+    );
+    const params = opened.footer?.primary.action.params ?? {};
+    const blocked = promptInsertFlow(
+      ports(),
+      formEvent({ "p-1": " ", "p-2": "x" }),
+      params,
+    );
+    expect(texts(cardOf(blocked))).toContain(
+      "Fill in the required fields: Load*",
+    );
+    expect(
+      htmlOf(promptInsertFlow(ports(), formEvent({ "p-1": "L7" }), params)),
+    ).toBe("<p>L7</p>");
+    expect(applies()).toHaveLength(1);
+  });
+});
+
+describe("blank rows (owner, 2026-11-18)", () => {
+  it("an empty paragraph of the template stays a row in the draft; a row emptied by a blank field closes", () => {
+    const item = create(
+      "Rows",
+      '<p>Hi</p><p></p><p style="text-align: center"></p><p>{{ask:Note}}</p><p>Bye</p>',
+    );
+    expect(htmlOf(insertFlow(ports(), undefined, { id: item.id }))).toBe(
+      '<p>Hi</p><p><br></p><p style="text-align: center"><br></p><p></p><p>Bye</p>',
+    );
   });
 });

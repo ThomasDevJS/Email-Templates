@@ -11,11 +11,13 @@ import {
 } from "../../shared/model/recipients";
 import {
   collapse,
+  fieldLabel,
   parseText,
   promptKey,
   type PromptType,
 } from "../../shared/placeholders/grammar";
 import {
+  keepBlankRows,
   promptsFor,
   renderBody,
   renderSubject,
@@ -65,7 +67,7 @@ function sampleAnswers(fields: readonly PromptField[]): Record<string, string> {
 export function previewAsMe(html: string, profile: Profile | null): string {
   const values = senderValues(profile);
   const answers = sampleAnswers(promptsFor(html, values));
-  return renderBody(html, { values, answers }).html;
+  return renderBody(keepBlankRows(html), { values, answers }).html;
 }
 
 /** Subject rendered the same way, as plain text (wireframe 04 "Preview as me subject"). */
@@ -123,7 +125,10 @@ export function promptUses(html: string, subject: string): PromptUse[] {
         type: segment.type,
         options: segment.options,
       });
-    else found.count += 1;
+    else {
+      found.count += 1;
+      found.label = fieldLabel(found.label, collapse(segment.label));
+    }
   }
   return [...uses.values()];
 }

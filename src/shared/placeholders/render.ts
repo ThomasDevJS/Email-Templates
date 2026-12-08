@@ -1,6 +1,7 @@
 import { escapeText, escapeValue, mapTextRuns, textRuns } from "../html/escape";
 import {
   collapse,
+  fieldLabel,
   parseText,
   promptKey,
   type PromptType,
@@ -92,7 +93,12 @@ export function promptsFor(
   const fields = new Map<string, PromptField>();
   for (const segment of [...parseText(subject), ...segmentsOf(html)]) {
     const field = fieldOf(segment, values);
-    if (field !== null && !fields.has(field.key)) fields.set(field.key, field);
+    if (field === null) continue;
+    const first = fields.get(field.key) ?? field;
+    fields.set(field.key, {
+      ...first,
+      label: fieldLabel(first.label, field.label),
+    });
   }
   return [...fields.values()];
 }
@@ -157,6 +163,14 @@ function runParts(
 
 const HTML_FORMAT = { text: escapeText, value: formatValue };
 const PLAIN_FORMAT = { text: (t: string) => t, value: (v: string) => v };
+
+/**
+ * An empty paragraph or heading of the template is a blank row in the editor, but mail clients give an empty block
+ * no height. A `<br>` keeps the row. Only rows empty in the template: a row whose field rendered as "" still closes.
+ */
+export function keepBlankRows(html: string): string {
+  return html.replace(/<(p|h[1-6])( [^>]*)?><\/\1>/g, "<$1$2><br></$1>");
+}
 
 export function renderBody(html: string, input: RenderInput): Rendered {
   const out = mapTextRuns(html, (text) =>

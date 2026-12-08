@@ -23,6 +23,7 @@ describe("fixed list and defaults", () => {
     const defaults = {
       personalTemplates: { value: "off", updatedAt: "", updatedBy: "" },
       recipientsExternal: { value: "allow", updatedAt: "", updatedBy: "" },
+      rowButton: { value: "insert", updatedAt: "", updatedBy: "" },
     };
     expect(settingsOf(undefined)).toEqual(defaults);
     expect(settingsOf({})).toEqual(defaults);
@@ -44,7 +45,7 @@ describe("fixed list and defaults", () => {
     expect(isSettingValue("personalTemplates", "on")).toBe(true);
     expect(isSettingValue("personalTemplates", "allow")).toBe(false);
     expect(isSettingValue("recipientsExternal", "deny")).toBe(true);
-    expect(allowedWords("personalTemplates")).toBe("on or off");
+    expect(allowedWords("personalTemplates")).toBe("on or off or hidden");
     expect(allowedWords("recipientsExternal")).toBe("allow or deny");
   });
 });

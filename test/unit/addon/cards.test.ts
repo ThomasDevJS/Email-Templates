@@ -20,12 +20,11 @@ import {
 } from "../../../src/addon/cards/home";
 import { TOOLBAR_HINT } from "../../../src/addon/cards/sidePanel";
 import {
-  EMPTY_TEMPLATE,
+  NOTHING_TO_FILL,
   FIELDS_LINE,
   FIRST_NAME_HINT,
   REPLY_FIRST_NAME_HINT,
   REPLY_TO_LINE,
-  SIGNATURE_LINE,
   detailsCard,
   panelDetailsCard,
 } from "../../../src/addon/cards/details";
@@ -430,7 +429,7 @@ describe("details card (spec 7.4 Flow B, wireframe 02)", () => {
     expect(FIRST_NAME_HINT).toBe(
       "Leave blank to use the To recipient's first name, when known.",
     );
-    expect(texts(card).at(-1)).toBe("Body");
+    expect(texts(card)).not.toContain("Body");
     expect(card.footer).toEqual({
       primary: {
         text: "Insert",
@@ -452,14 +451,14 @@ describe("details card (spec 7.4 Flow B, wireframe 02)", () => {
         style: "outlined",
         action: { fn: "onOpenLink", params: { id: "T1" } },
       });
-    expect(texts(detailsCard(details({ text: "" })))).toEqual([EMPTY_TEMPLATE]);
+    expect(texts(detailsCard(details()))).toEqual([NOTHING_TO_FILL]);
     expectNoEmptySection(card);
   });
 
   it("has no Fields section, no subject switch and no Recipients section when there is nothing to show", () => {
     const card = detailsCard(details());
     expect(card.sections).toEqual([
-      { widgets: [{ kind: "text", text: "Body" }] },
+      { widgets: [{ kind: "text", text: NOTHING_TO_FILL }] },
     ]);
     expect(buttons(card)).toEqual([]);
   });
@@ -664,8 +663,6 @@ describe("side panel details card (spec 7.2, ADR-0007 A2, slice 18 AC 8)", () =>
       "a@migway.com",
       "c@migway.com",
       REPLY_TO_LINE,
-      SIGNATURE_LINE,
-      "Body",
       TOOLBAR_HINT,
     ]);
     expect(texts(card)).not.toContain(FINISH_TYPING);
@@ -701,7 +698,6 @@ describe("side panel details card (spec 7.2, ADR-0007 A2, slice 18 AC 8)", () =>
       widgets(card).flatMap((w) => (w.kind === "input" ? [w.hint] : [])),
     ).toEqual([undefined, undefined]);
     expect(texts(card)).not.toContain(REPLY_TO_LINE);
-    expect(texts(card)).toContain(SIGNATURE_LINE);
     expect(card.footer).toEqual({
       primary: press("New email", "new", "filled", "STANDALONE_DRAFT"),
       secondary: edit,
@@ -965,5 +961,51 @@ describe("layout (slice 12)", () => {
     expect(buttons(card)).toEqual([]);
     expect(card.footer?.primary.style).toBe("filled");
     expect(card.footer?.secondary?.style).toBe("outlined");
+  });
+});
+
+describe("row button Open (setting rowButton, spec 5.8; required fields, spec 5.11)", () => {
+  const button = (
+    prompts: string[],
+    entry: "compose" | "message",
+    open = false,
+  ) => templateItem(template("T1", { prompts }), entry, "", "star", open)[0];
+  const opens = {
+    button: {
+      text: "Open",
+      action: { fn: "onPreview", params: { id: "T1" } },
+    },
+  };
+
+  it("shows Open for a template with fields while the setting is open, in every entry", () => {
+    expect(button(["A"], "compose", true)).toMatchObject(opens);
+    expect(button(["A"], "message", true)).toMatchObject(opens);
+    expect(button([], "compose", true)).toMatchObject({
+      button: { text: "Insert" },
+    });
+    expect(button(["A"], "compose")).toMatchObject({
+      button: { text: "Insert" },
+    });
+  });
+
+  it("shows Open for a template with a required field whatever the setting", () => {
+    expect(button(["A", "Load*"], "compose")).toMatchObject(opens);
+  });
+
+  it("reads the setting from the view on the home and folder cards", () => {
+    const texts = (card: CardSpec | null) =>
+      (card?.sections ?? [])
+        .flatMap((s) => s.widgets)
+        .flatMap((w) => (w.kind === "item" && w.button ? [w.button.text] : []));
+    const open = view({ rowButton: "open", favorites: ["T1"] });
+    expect(texts(homeCard(open, "compose"))).toContain("Open");
+    expect(texts(folderCard(open, "F1", "1", "compose"))).toEqual([
+      "Open",
+      "Insert",
+    ]);
+    expect(texts(folderCard(view(), "F1", "1", "compose"))).toEqual([
+      "Insert",
+      "Insert",
+    ]);
   });
 });

@@ -32,9 +32,9 @@ const openLibraryButton = {
   buttons: [{ text: "Open library", action: action("onOpenLink") }],
 } as const satisfies Widget;
 
-/** Wireframe 07 A; A2 while personal templates are off (D29). */
+/** Wireframe 07 A; A2 while personal templates are off or hidden (D29). */
 function emptySection(view: SidebarHome): SectionSpec {
-  if (view.personalTemplates === "off")
+  if (view.personalTemplates !== "on")
     return {
       widgets: [
         {
@@ -93,7 +93,13 @@ function listed(
   icon: IconName,
 ): (template: SidebarTemplate) => Widget[] {
   return (template) =>
-    templateItem(template, entry, folderPath(view, template.folderId), icon);
+    templateItem(
+      template,
+      entry,
+      folderPath(view, template.folderId),
+      icon,
+      view.rowButton === "open",
+    );
 }
 
 function byIds(view: SidebarHome, ids: readonly string[]): SidebarTemplate[] {
